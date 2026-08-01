@@ -1045,6 +1045,10 @@ function init() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+    if (typeof startOverlay !== "undefined" && startOverlay && !startOverlay.hidden) {
+      /* Keep overlay until they choose fullscreen or continue */
+      return;
+    }
       if (!aboutDialog.hidden) {
         closeAbout();
         return;
@@ -1084,3 +1088,44 @@ function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+/* ---------- Start overlay / fullscreen ---------- */
+
+const startOverlay = document.getElementById("start-overlay");
+const startFullscreenBtn = document.getElementById("start-fullscreen-btn");
+const startSkipBtn = document.getElementById("start-skip-btn");
+
+function dismissStartOverlay() {
+  if (startOverlay) startOverlay.hidden = true;
+}
+
+async function enterFullscreenPreview() {
+  const target = document.documentElement;
+  try {
+    if (target.requestFullscreen) await target.requestFullscreen();
+    else if (target.webkitRequestFullscreen) await target.webkitRequestFullscreen();
+    else if (target.msRequestFullscreen) await target.msRequestFullscreen();
+  } catch {
+    /* Browser denied or unsupported — still enter the mockup */
+  }
+  dismissStartOverlay();
+}
+
+if (startFullscreenBtn) {
+  startFullscreenBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    enterFullscreenPreview();
+  });
+}
+
+if (startSkipBtn) {
+  startSkipBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dismissStartOverlay();
+  });
+}
+
+if (startOverlay) {
+  startOverlay.addEventListener("click", (e) => e.stopPropagation());
+  startOverlay.querySelector(".start-overlay-card")?.addEventListener("click", (e) => e.stopPropagation());
+}
